@@ -1,7 +1,7 @@
 const _ = require('lodash');
 const { prepareName, commentDeactivatedStatements } = require('../generalHelper');
 const templates = require('./config/templates');
-const { generateFullEntityName, getDefaultConstraintName } = require('./generalHelper');
+const { generateFullEntityName, getDefaultConstraintName, getOldColumnName } = require('./generalHelper');
 const { CONSTRAINT_POSTFIX } = require('../constants');
 
 const getPropertyNameByGuid = (collection, guid) => {
@@ -93,8 +93,8 @@ const getDropPkScripts = ({ collection, provider }) => {
 	const constraintName = getDefaultConstraintName({ collection, postfix: CONSTRAINT_POSTFIX.primaryKey });
 
 	return _.toPairs(collection.properties)
-		.filter(([, jsonSchema]) => {
-			const oldName = jsonSchema.compMod.oldField.name;
+		.filter(([name, jsonSchema]) => {
+			const oldName = getOldColumnName({ name, jsonSchema });
 			const oldJsonSchema = collection.role.properties[oldName];
 			const wasTheFieldARegularPrimaryKey = oldJsonSchema?.primaryKey && !oldJsonSchema?.compositePrimaryKey;
 
@@ -116,9 +116,9 @@ const getAddPkScripts = ({ collection, provider }) => {
 	const constraintName = getDefaultConstraintName({ collection, postfix: CONSTRAINT_POSTFIX.primaryKey });
 
 	return _.toPairs(collection.properties)
-		.filter(([, jsonSchema]) => {
+		.filter(([name, jsonSchema]) => {
 			const isRegularPrimaryKey = jsonSchema.primaryKey && !jsonSchema.compositePrimaryKey;
-			const oldName = jsonSchema.compMod.oldField.name;
+			const oldName = getOldColumnName({ name, jsonSchema });
 			const wasTheFieldAPrimaryKey = Boolean(collection.role.properties[oldName]?.primaryKey);
 			return isRegularPrimaryKey && !wasTheFieldAPrimaryKey;
 		})

@@ -1,7 +1,7 @@
 const _ = require('lodash');
 const { prepareName, commentDeactivatedStatements } = require('../generalHelper');
 const templates = require('./config/templates');
-const { generateFullEntityName, getDefaultConstraintName } = require('./generalHelper');
+const { generateFullEntityName, getDefaultConstraintName, getOldColumnName } = require('./generalHelper');
 const { CONSTRAINT_POSTFIX } = require('../constants');
 
 const getPropertyNameByGuid = (collection, guid) => {
@@ -93,8 +93,8 @@ const getDropUkScripts = ({ collection, provider }) => {
 	const constraintName = getDefaultConstraintName({ collection, postfix: CONSTRAINT_POSTFIX.uniqueKey });
 
 	return _.toPairs(collection.properties)
-		.filter(([, jsonSchema]) => {
-			const oldName = jsonSchema.compMod.oldField.name;
+		.filter(([name, jsonSchema]) => {
+			const oldName = getOldColumnName({ name, jsonSchema });
 			const oldJsonSchema = collection.role.properties[oldName];
 			const wasTheFieldARegularUniqueKey = oldJsonSchema?.unique && !oldJsonSchema?.compositeUniqueKey;
 
@@ -116,9 +116,9 @@ const getAddUkScripts = ({ collection, provider }) => {
 	const constraintName = getDefaultConstraintName({ collection, postfix: CONSTRAINT_POSTFIX.uniqueKey });
 
 	return _.toPairs(collection.properties)
-		.filter(([, jsonSchema]) => {
+		.filter(([name, jsonSchema]) => {
 			const isRegularUniqueKey = jsonSchema.unique && !jsonSchema.compositeUniqueKey;
-			const oldName = jsonSchema.compMod.oldField.name;
+			const oldName = getOldColumnName({ name, jsonSchema });
 			const wasTheFieldAUniqueKey = Boolean(collection.role.properties[oldName]?.unique);
 			return isRegularUniqueKey && !wasTheFieldAUniqueKey;
 		})

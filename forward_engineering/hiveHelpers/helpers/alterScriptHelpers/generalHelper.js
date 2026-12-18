@@ -53,6 +53,11 @@ const getDefaultConstraintName = ({ collection, column = {}, postfix }) => {
 	return prepareName([entityName, columnName, postfix].filter(Boolean).join('_'));
 };
 
+/**
+ * Studio drops compMod from columns that reference a definition, so their current name is used instead.
+ */
+const getOldColumnName = ({ name, jsonSchema }) => jsonSchema.compMod?.oldField?.name ?? name;
+
 module.exports = {
 	getEntityData,
 	getFullEntityName,
@@ -64,4 +69,5 @@ module.exports = {
 	isEqualProperty,
 	hydrateProperty,
 	getDefaultConstraintName,
+	getOldColumnName,
 };
