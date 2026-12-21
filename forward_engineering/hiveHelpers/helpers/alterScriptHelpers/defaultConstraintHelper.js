@@ -1,6 +1,6 @@
 const _ = require('lodash');
 const templates = require('./config/templates');
-const { generateFullEntityName, getDefaultConstraintName } = require('./generalHelper');
+const { generateFullEntityName, getDefaultConstraintName, getOldColumnName } = require('./generalHelper');
 const { getTypeByProperty } = require('../columnHelper');
 const { commentDeactivatedStatements, prepareName } = require('../generalHelper');
 const { CONSTRAINT_POSTFIX } = require('../constants');
@@ -10,8 +10,8 @@ const getModifyDefaultValueConstraintsScripts = ({ collection, provider, definit
 	const constraintName = getDefaultConstraintName({ collection, postfix: CONSTRAINT_POSTFIX.default });
 
 	return _.toPairs(collection.properties).flatMap(([columnName, jsonSchema]) => {
-		const oldName = jsonSchema.compMod.oldField.name;
-		const newField = jsonSchema.compMod.newField;
+		const oldName = getOldColumnName({ name: columnName, jsonSchema });
+		const newField = jsonSchema.compMod?.newField;
 
 		const newDefaultValue = jsonSchema.default || '';
 		const oldDefaultValue = collection.role.properties[oldName]?.default || '';

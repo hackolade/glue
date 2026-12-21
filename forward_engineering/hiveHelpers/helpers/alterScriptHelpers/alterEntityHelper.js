@@ -12,6 +12,7 @@ const {
 	getEntityName,
 	prepareScript,
 	hydrateProperty,
+	getOldColumnName,
 } = require('./generalHelper');
 const { hydrateKeys } = require('./tableKeysHelper');
 const { prepareName, commentDeactivatedStatements } = require('../generalHelper');
@@ -90,15 +91,15 @@ const hydrateAlterTable = (collection, fullCollectionName, definition) => {
 
 const hydrateAlterColumns = (entity, definitions) => {
 	const collectionName = generateFullEntityName(entity);
-	const columns = Object.values(entity.properties).map(property => {
+	const columns = Object.entries(entity.properties).map(([name, property]) => {
 		const compMod = _.get(property, 'compMod', {});
 		const { newField = {}, oldField = {} } = compMod;
 
 		const newType = getTypeByProperty(definitions)({ ...property, ...newField });
 		const oldType = getTypeByProperty(definitions)({ ...property, ...oldField });
 
-		const oldName = oldField.name;
-		const newName = newField.name;
+		const oldName = getOldColumnName({ name, jsonSchema: property });
+		const newName = newField.name ?? name;
 
 		const newComment = property.comments || '';
 		const oldComment = entity.role.properties[oldName]?.comments || '';
